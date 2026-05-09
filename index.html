@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crônicas da Industrialização — Missão Brasil</title>
+<link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;700;900&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&family=Uncial+Antiqua&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg-deep:    #0A0705;
+  --bg-mid:     #120E08;
+  --bg-panel:   #1C1408;
+  --bg-card:    #221A0C;
+  --bg-hover:   #2E2010;
+  --border-gold:#8B6914;
+  --border-dim: #4A3A10;
+  --gold-bright:#FFD700;
+  --gold-main:  #C9942A;
+  --gold-muted: #8B6914;
+  --gold-pale:  #E8C870;
+  --red-epic:   #CC2200;
+  --red-light:  #FF4422;
+  --green-rare: #00CC44;
+  --green-light:#44FF88;
+  --blue-mana:  #0055CC;
+  --blue-light: #4488FF;
+  --purple-leg: #A335EE;
+  --purple-l:   #CC77FF;
+  --silver:     #C0C0C0;
+  --text-main:  #F0DCA0;
+  --text-muted: #9A7A40;
+  --text-dim:   #5A4A20;
+  --white:      #FFF8E8;
+  --xp-bar:     #2A1A00;
+}
+
+html,body{
+  min-height:100vh;
+  background:var(--bg-deep);
+  color:var(--text-main);
+  font-family:'IM Fell English',Georgia,serif;
+  overflow-x:hidden;
+  cursor:default;
+}
+
+/* ══ RUNE PARTICLE CANVAS ══ */
+#rune-canvas{
+  position:fixed;inset:0;z-index:0;
+  pointer-events:none;opacity:0.18;
+}
+
+/* ══ TILED STONE TEXTURE OVERLAY ══ */
+body::before{
+  content:'';
+  position:fixed;inset:0;z-index:1;
+  background-image:
+    repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(0,0,0,0.18) 60px),
+    repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(0,0,0,0.12) 60px);
+  pointer-events:none;
+}
+
+/* ══ VIGNETTE ══ */
+body::after{
+  content:'';
+  position:fixed;inset:0;z-index:2;
+  background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.75) 100%);
+  pointer-events:none;
+}
+
+/* ══ MAIN WRAPPER ══ */
+#app{
+  position:relative;z-index:10;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  padding:0 16px 80px;
+}
+
+/* ══ ORNATE BORDER FRAME ══ */
+.wow-frame{
+  position:relative;
+  background:linear-gradient(160deg, #1C1408 0%, #120E08 50%, #1A1206 100%);
+  border:2px solid var(--border-gold);
+  border-radius:4px;
+  width:100%;max-width:800px;
+  padding:32px 36px;
+  margin-bottom:20px;
+}
+.wow-frame::before,.wow-frame::after{
+  content:'';position:absolute;
+  width:18px;height:18px;
+  border-color:var(--gold-bright);border-style:solid;
+}
+.wow-frame::before{top:-3px;left:-3px;border-width:3px 0 0 3px;}
+.wow-frame::after {bottom:-3px;right:-3px;border-width:0 3px 3px 0;}
+.wow-frame .corner-br{position:absolute;bottom:-3px;left:-3px;width:18px;height:18px;border:3px solid var(--gold-bright);border-width:0 0 3px 3px;}
+.wow-frame .corner-tr{position:absolute;top:-3px;right:-3px;width:18px;height:18px;border:3px solid var(--gold-bright);border-width:3px 3px 0 0;}
+
+/* ══ SECTION DIVIDER ══ */
+.divider{
+  display:flex;align-items:center;gap:10px;
+  margin:18px 0;width:100%;
+}
+.divider::before,.divider::after{
+  content:'';flex:1;
+  height:1px;
+  background:linear-gradient(to right, transparent, var(--border-gold), transparent);
+}
+.divider-gem{
+  width:10px;height:10px;
+  background:var(--gold-main);
+  transform:rotate(45deg);
+  box-shadow:0 0 8px var(--gold-main);
+  flex-shrink:0;
+}
+
+/* ══ SCREENS ══ */
+.screen{display:none;flex-direction:column;align-items:center;width:100%;padding-top:32px;}
+.screen.active{display:flex;animation:riseIn 0.5s ease both;}
+@keyframes riseIn{
+  from{opacity:0;transform:translateY(20px);}
+  to  {opacity:1;transform:translateY(0);}
+}
+
+/* ══ TITLE ══ */
+.title-rune{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(1.1rem,3vw,1.5rem);
+  color:var(--gold-muted);
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  text-align:center;
+  margin-bottom:8px;
+  text-shadow:0 0 20px rgba(201,148,42,0.4);
+}
+.title-main{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(1.8rem,5vw,3.2rem);
+  font-weight:700;
+  color:var(--gold-bright);
+  text-align:center;
+  line-height:1.1;
+  text-shadow:0 0 30px rgba(255,215,0,0.5), 0 2px 4px rgba(0,0,0,0.8);
+  margin-bottom:6px;
+}
+.title-sub{
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.85rem,2vw,1.1rem);
+  color:var(--gold-pale);
+  text-align:center;
+  font-weight:400;
+  letter-spacing:0.08em;
+  margin-bottom:24px;
+}
+
+/* ══ QUEST LOG SCROLL ══ */
+.scroll-body{
+  background:linear-gradient(180deg,#2A1E08 0%,#1E1606 100%);
+  border:1px solid var(--border-dim);
+  border-radius:3px;
+  padding:22px 26px;
+  width:100%;
+  position:relative;
+  font-size:0.95rem;
+  line-height:1.8;
+  color:#D4B870;
+}
+.scroll-body::before,.scroll-body::after{
+  content:'';
+  position:absolute;left:0;right:0;height:10px;
+  background:linear-gradient(180deg,#3A2808,transparent);
+}
+.scroll-body::before{top:0;border-radius:3px 3px 0 0;}
+.scroll-body::after {bottom:0;background:linear-gradient(0deg,#3A2808,transparent);border-radius:0 0 3px 3px;}
+.scroll-body strong{color:var(--gold-pale);}
+.scroll-body em{color:var(--gold-main);font-style:italic;}
+
+/* ══ QUEST HEADER ══ */
+.quest-header{
+  display:flex;align-items:center;gap:14px;
+  margin-bottom:16px;
+}
+.quest-icon{
+  width:52px;height:52px;
+  background:var(--bg-card);
+  border:2px solid var(--border-gold);
+  border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;
+  flex-shrink:0;
+  box-shadow:inset 0 0 12px rgba(0,0,0,0.6), 0 0 10px rgba(201,148,42,0.3);
+}
+.quest-name{
+  font-family:'Cinzel',serif;
+  font-size:1.1rem;font-weight:700;
+  color:var(--gold-bright);
+  text-shadow:0 0 10px rgba(255,215,0,0.4);
+}
+.quest-loc{
+  font-family:'IM Fell English',serif;
+  font-size:0.85rem;
+  color:var(--text-muted);
+  font-style:italic;
+}
+
+/* ══ ITEM QUALITY COLOURS ══ */
+.quality-epic   {color:var(--purple-l);text-shadow:0 0 8px rgba(163,53,238,0.5);}
+.quality-rare   {color:var(--blue-light);text-shadow:0 0 8px rgba(68,136,255,0.5);}
+.quality-uncommon{color:var(--green-light);text-shadow:0 0 8px rgba(68,255,136,0.4);}
+.quality-common {color:var(--text-main);}
+
+/* ══ XP BAR ══ */
+.xp-wrap{
+  width:100%;max-width:800px;
+  background:var(--bg-mid);
+  border:1px solid var(--border-dim);
+  border-radius:2px;
+  height:20px;
+  position:relative;
+  overflow:hidden;
+  margin-bottom:8px;
+}
+.xp-fill{
+  height:100%;
+  background:linear-gradient(90deg,#6B3A00,#C9942A,#FFD700);
+  transition:width 0.6s ease;
+  position:relative;
+}
+.xp-fill::after{
+  content:'';
+  position:absolute;top:0;left:0;right:0;
+  height:40%;
+  background:rgba(255,255,255,0.15);
+}
+.xp-label{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;font-weight:600;
+  color:var(--white);
+  letter-spacing:0.1em;
+  text-shadow:0 1px 2px rgba(0,0,0,0.9);
+}
+
+/* ══ PHASE TRACKER ══ */
+.phase-track{
+  display:flex;gap:8px;align-items:center;
+  margin-bottom:6px;
+}
+.phase-node{
+  width:36px;height:36px;
+  border-radius:50%;
+  border:2px solid var(--border-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;
+  background:var(--bg-card);
+  transition:all 0.4s;
+  position:relative;
+}
+.phase-node.done{
+  border-color:var(--gold-main);
+  background:rgba(201,148,42,0.2);
+  box-shadow:0 0 12px rgba(201,148,42,0.4);
+}
+.phase-node.current{
+  border-color:var(--gold-bright);
+  background:rgba(255,215,0,0.15);
+  box-shadow:0 0 16px rgba(255,215,0,0.5);
+  animation:pulseBorder 2s ease infinite;
+}
+@keyframes pulseBorder{
+  0%,100%{box-shadow:0 0 16px rgba(255,215,0,0.5);}
+  50%{box-shadow:0 0 28px rgba(255,215,0,0.8);}
+}
+.phase-connector{
+  flex:1;height:2px;
+  background:var(--border-dim);
+  transition:background 0.4s;
+}
+.phase-connector.done{background:var(--gold-main);}
+
+/* ══ ANSWER BUTTONS ══ */
+.answer-grid{
+  display:flex;flex-direction:column;gap:8px;
+  width:100%;
+}
+.ans-btn{
+  background:linear-gradient(135deg,#1E1608,#2A1E0C);
+  border:1px solid var(--border-dim);
+  border-radius:3px;
+  padding:12px 16px;
+  cursor:pointer;
+  color:var(--text-main);
+  font-family:'IM Fell English',serif;
+  font-size:0.94rem;
+  line-height:1.5;
+  text-align:left;
+  transition:all 0.2s;
+  display:flex;align-items:flex-start;gap:12px;
+  position:relative;
+  overflow:hidden;
+}
+.ans-btn::before{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(201,148,42,0.08),transparent);
+  opacity:0;transition:opacity 0.2s;
+}
+.ans-btn:hover::before{opacity:1;}
+.ans-btn:hover{
+  border-color:var(--gold-main);
+  color:var(--gold-pale);
+  transform:translateX(4px);
+}
+.ans-letter{
+  font-family:'Cinzel',serif;
+  font-size:0.8rem;font-weight:700;
+  color:var(--gold-muted);
+  background:var(--bg-deep);
+  border:1px solid var(--border-dim);
+  border-radius:2px;
+  padding:2px 7px;
+  flex-shrink:0;
+  margin-top:1px;
+}
+.ans-btn.correct{
+  background:linear-gradient(135deg,#0A2A10,#0E3A18);
+  border-color:var(--green-rare);
+  color:var(--green-light);
+  animation:flashGreen 0.4s ease;
+}
+.ans-btn.correct .ans-letter{color:var(--green-light);border-color:var(--green-rare);}
+.ans-btn.wrong{
+  background:linear-gradient(135deg,#2A0808,#3A0C0C);
+  border-color:var(--red-epic);
+  color:#FF8866;
+}
+.ans-btn.wrong .ans-letter{color:var(--red-light);border-color:var(--red-epic);}
+.ans-btn:disabled{cursor:default;transform:none;}
+
+@keyframes flashGreen{
+  0%{box-shadow:0 0 0 rgba(0,204,68,0);}
+  50%{box-shadow:0 0 20px rgba(0,204,68,0.6);}
+  100%{box-shadow:0 0 0 rgba(0,204,68,0);}
+}
+
+/* ══ FEEDBACK TOAST ══ */
+.feedback-box{
+  width:100%;border-radius:3px;padding:14px 18px;
+  margin-top:12px;
+  font-size:0.9rem;line-height:1.6;
+  display:none;
+  animation:riseIn 0.3s ease;
+}
+.feedback-box.show{display:block;}
+.feedback-box.ok{
+  background:rgba(0,80,20,0.35);
+  border:1px solid var(--green-rare);
+  color:#88FFAA;
+}
+.feedback-box.fail{
+  background:rgba(80,0,0,0.35);
+  border:1px solid var(--red-epic);
+  color:#FFAA88;
+}
+
+/* ══ QUESTION META ══ */
+.q-meta{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:14px;
+}
+.q-badge{
+  font-family:'Cinzel',serif;
+  font-size:0.7rem;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;
+  padding:3px 10px;border-radius:2px;
+}
+.q-badge.epic{
+  background:rgba(163,53,238,0.2);
+  border:1px solid var(--purple-leg);
+  color:var(--purple-l);
+}
+.q-badge.rare{
+  background:rgba(0,85,204,0.2);
+  border:1px solid var(--blue-mana);
+  color:var(--blue-light);
+}
+.q-badge.uncommon{
+  background:rgba(0,120,40,0.2);
+  border:1px solid var(--green-rare);
+  color:var(--green-light);
+}
+.q-number{
+  font-family:'Cinzel',serif;
+  font-size:0.75rem;color:var(--text-dim);
+  letter-spacing:0.08em;
+}
+
+/* ══ QUESTION TEXT ══ */
+.q-text{
+  font-size:1.02rem;
+  line-height:1.7;
+  color:var(--white);
+  margin-bottom:18px;
+  font-style:italic;
+}
+.q-text::before{
+  content:'"';
+  font-family:'Cinzel Decorative',serif;
+  font-size:1.6rem;
+  color:var(--gold-muted);
+  line-height:0;
+  vertical-align:-0.3em;
+  margin-right:4px;
+}
+
+/* ══ BUTTONS ══ */
+.btn-wow{
+  font-family:'Cinzel',serif;
+  font-size:0.88rem;font-weight:700;
+  letter-spacing:0.12em;text-transform:uppercase;
+  padding:11px 28px;
+  border-radius:3px;
+  cursor:pointer;
+  transition:all 0.2s;
+  position:relative;
+  overflow:hidden;
+}
+.btn-wow::before{
+  content:'';
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,0.12),transparent);
+}
+.btn-wow-gold{
+  background:linear-gradient(180deg,#B8820A,#7A5008);
+  border:1px solid var(--gold-bright);
+  color:var(--gold-bright);
+  text-shadow:0 1px 3px rgba(0,0,0,0.8);
+  box-shadow:0 0 14px rgba(201,148,42,0.3), inset 0 1px 0 rgba(255,215,0,0.2);
+}
+.btn-wow-gold:hover{
+  background:linear-gradient(180deg,#D09A18,#9A6A10);
+  box-shadow:0 0 22px rgba(255,215,0,0.5), inset 0 1px 0 rgba(255,215,0,0.3);
+  transform:translateY(-1px);
+}
+.btn-wow-red{
+  background:linear-gradient(180deg,#8B1A0A,#5A0A04);
+  border:1px solid #CC4422;
+  color:#FFAA88;
+  text-shadow:0 1px 3px rgba(0,0,0,0.8);
+  box-shadow:0 0 14px rgba(204,34,0,0.3);
+}
+.btn-wow-red:hover{
+  background:linear-gradient(180deg,#AA2A10,#780E06);
+  box-shadow:0 0 22px rgba(255,68,34,0.5);
+  transform:translateY(-1px);
+}
+.btn-wow-ghost{
+  background:transparent;
+  border:1px solid var(--border-dim);
+  color:var(--text-muted);
+}
+.btn-wow-ghost:hover{border-color:var(--gold-muted);color:var(--gold-main);}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+
+/* ══ STAT BAR (health/mana style) ══ */
+.stat-bars{
+  display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;
+}
+.stat-bar-wrap{flex:1;min-width:140px;}
+.stat-bar-label{
+  font-family:'Cinzel',serif;
+  font-size:0.65rem;letter-spacing:0.1em;
+  color:var(--text-dim);margin-bottom:3px;
+}
+.stat-bar-track{
+  height:12px;border-radius:2px;
+  border:1px solid rgba(0,0,0,0.5);
+  overflow:hidden;position:relative;
+}
+.stat-bar-fill{height:100%;transition:width 0.5s ease;position:relative;}
+.stat-bar-fill::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:45%;
+  background:rgba(255,255,255,0.2);
+}
+.hp-track{background:#1A0808;}
+.hp-fill{background:linear-gradient(90deg,#660808,#CC2200,#FF4422);}
+.mana-track{background:#080818;}
+.mana-fill{background:linear-gradient(90deg,#001866,#0055CC,#4488FF);}
+.xp-track{background:#0A0800;}
+.xp-fill2{background:linear-gradient(90deg,#3A2000,#C9942A,#FFD700);}
+
+/* ══ LOOT POPUP ══ */
+#loot-popup{
+  position:fixed;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0.8);
+  z-index:200;
+  background:linear-gradient(160deg,#2A1E08,#1A1206);
+  border:2px solid var(--gold-bright);
+  border-radius:6px;
+  padding:32px 40px;
+  text-align:center;
+  min-width:280px;
+  opacity:0;pointer-events:none;
+  transition:all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 0 60px rgba(255,215,0,0.4), 0 20px 60px rgba(0,0,0,0.8);
+}
+#loot-popup.show{
+  opacity:1;pointer-events:all;
+  transform:translate(-50%,-50%) scale(1);
+}
+#loot-popup .loot-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:1rem;color:var(--gold-bright);
+  margin-bottom:10px;letter-spacing:0.12em;
+}
+#loot-popup .loot-xp{
+  font-family:'Cinzel',serif;
+  font-size:2rem;font-weight:700;
+  color:var(--gold-bright);
+  text-shadow:0 0 20px rgba(255,215,0,0.7);
+  margin-bottom:4px;
+}
+#loot-popup .loot-sub{
+  font-size:0.82rem;color:var(--text-muted);
+  margin-bottom:18px;
+}
+#loot-popup .loot-item{
+  font-family:'Cinzel',serif;
+  font-size:0.85rem;
+  padding:6px 14px;border-radius:3px;
+  background:rgba(0,0,0,0.4);
+  border:1px solid var(--border-dim);
+  display:inline-block;margin-bottom:16px;
+}
+
+/* ══ OVERLAY ══ */
+#overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,0.7);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+}
+#overlay.show{opacity:1;pointer-events:all;}
+
+/* ══ ACHIEVEMENT BANNER ══ */
+#achieve-banner{
+  position:fixed;top:24px;right:-400px;z-index:300;
+  background:linear-gradient(135deg,#2A1E08,#1A1206);
+  border:2px solid var(--gold-bright);
+  border-radius:4px;
+  padding:12px 20px;
+  display:flex;align-items:center;gap:14px;
+  transition:right 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 0 30px rgba(255,215,0,0.3);
+  max-width:320px;
+}
+#achieve-banner.show{right:24px;}
+.ach-icon{font-size:2rem;flex-shrink:0;}
+.ach-title{font-family:'Cinzel',serif;font-size:0.7rem;color:var(--gold-muted);letter-spacing:0.1em;text-transform:uppercase;}
+.ach-name{font-family:'Cinzel',serif;font-size:0.95rem;font-weight:700;color:var(--gold-bright);}
+.ach-desc{font-size:0.78rem;color:var(--text-muted);}
+
+/* ══ HUD ══ */
+#hud{
+  position:fixed;top:14px;left:16px;z-index:50;
+  background:rgba(12,9,4,0.85);
+  border:1px solid var(--border-dim);
+  border-radius:4px;
+  padding:8px 14px;
+  backdrop-filter:blur(6px);
+  min-width:160px;
+}
+.hud-name{
+  font-family:'Cinzel',serif;
+  font-size:0.72rem;font-weight:700;
+  color:var(--gold-main);letter-spacing:0.12em;
+  margin-bottom:6px;
+}
+.hud-bars{display:flex;flex-direction:column;gap:4px;}
+
+/* ══ FINAL CERTIFICATE ══ */
+.cert-outer{
+  width:100%;
+  background:linear-gradient(160deg,#2A1E08 0%,#1A1206 100%);
+  border:3px solid var(--gold-bright);
+  border-radius:6px;
+  padding:40px 36px;
+  text-align:center;
+  position:relative;
+}
+.cert-outer::before{
+  content:'✦  Crônicas da Industrialização Brasileira  ✦';
+  position:absolute;top:16px;left:0;right:0;
+  font-family:'Cinzel',serif;font-size:0.7rem;
+  letter-spacing:0.2em;color:var(--gold-muted);
+}
+.cert-crown{font-size:3.5rem;margin-bottom:8px;filter:drop-shadow(0 0 12px rgba(255,215,0,0.6));}
+.cert-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(1.4rem,3vw,2rem);
+  color:var(--gold-bright);
+  text-shadow:0 0 20px rgba(255,215,0,0.5);
+  margin-bottom:4px;
+}
+.cert-subtitle{
+  font-family:'Cinzel',serif;
+  font-size:0.85rem;color:var(--text-muted);
+  letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:20px;
+}
+.cert-scroll{
+  background:rgba(0,0,0,0.3);
+  border:1px solid var(--border-dim);
+  border-radius:3px;
+  padding:18px 24px;
+  margin:16px 0 24px;
+  display:inline-block;
+}
+.cert-score{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(2rem,5vw,3.5rem);
+  color:var(--gold-bright);
+  text-shadow:0 0 30px rgba(255,215,0,0.7);
+}
+.cert-rank{
+  font-family:'Cinzel',serif;
+  font-size:1.1rem;
+  margin-top:4px;
+}
+
+/* ══ RULES SCREEN ══ */
+.rule-item{
+  display:flex;gap:14px;align-items:flex-start;
+  background:rgba(10,7,4,0.6);
+  border:1px solid var(--border-dim);
+  border-radius:3px;
+  padding:12px 16px;
+  margin-bottom:10px;
+  font-size:0.9rem;line-height:1.6;
+  color:#C8A860;
+}
+.rule-item .rule-icon{font-size:1.3rem;flex-shrink:0;margin-top:1px;}
+
+/* ══ SCOREBOARD ══ */
+.score-row{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 16px;
+  border-bottom:1px solid rgba(0,0,0,0.3);
+}
+.score-row:last-child{border-bottom:none;}
+.score-rank{
+  font-family:'Cinzel',serif;font-size:0.85rem;
+  color:var(--gold-muted);width:24px;text-align:center;
+}
+.score-name{flex:1;font-size:0.9rem;color:var(--text-main);}
+.score-pts{
+  font-family:'Cinzel',serif;font-size:0.9rem;
+  color:var(--gold-bright);
+}
+.score-date{font-size:0.75rem;color:var(--text-dim);}
+
+/* ══ FLOATING RUNES (CSS) ══ */
+.rune-float{
+  position:fixed;
+  font-size:1.2rem;
+  color:rgba(201,148,42,0.25);
+  pointer-events:none;
+  animation:floatRune 12s linear infinite;
+  z-index:3;
+}
+@keyframes floatRune{
+  0%  {transform:translateY(100vh) rotate(0deg);opacity:0;}
+  10% {opacity:1;}
+  90% {opacity:0.8;}
+  100%{transform:translateY(-100px) rotate(360deg);opacity:0;}
+}
+
+/* ══ SPARKLE ON CORRECT ══ */
+@keyframes sparkle{
+  0%{transform:scale(1);box-shadow:0 0 0 rgba(255,215,0,0);}
+  30%{transform:scale(1.02);box-shadow:0 0 20px rgba(255,215,0,0.4);}
+  100%{transform:scale(1);box-shadow:0 0 0 rgba(255,215,0,0);}
+}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:600px){
+  .wow-frame{padding:20px 16px;}
+  .scroll-body{padding:16px 18px;}
+  .cert-outer{padding:28px 18px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Floating rune decorations -->
+<div class="rune-float" style="left:5%;animation-delay:0s;animation-duration:14s">ᚠ</div>
+<div class="rune-float" style="left:15%;animation-delay:3s;animation-duration:11s">ᚢ</div>
+<div class="rune-float" style="left:30%;animation-delay:6s;animation-duration:16s">ᚦ</div>
+<div class="rune-float" style="left:55%;animation-delay:1s;animation-duration:13s">ᚨ</div>
+<div class="rune-float" style="left:70%;animation-delay:8s;animation-duration:10s">ᚱ</div>
+<div class="rune-float" style="left:85%;animation-delay:4s;animation-duration:15s">ᚲ</div>
+<div class="rune-float" style="left:92%;animation-delay:2s;animation-duration:12s">ᚷ</div>
+
+<!-- HUD -->
+<div id="hud">
+  <div class="hud-name">⚔ AVENTUREIRO</div>
+  <div class="hud-bars">
+    <div class="stat-bar-wrap">
+      <div class="stat-bar-label">HONRA</div>
+      <div class="stat-bar-track hp-track">
+        <div class="stat-bar-fill hp-fill" id="hud-hp" style="width:100%"></div>
+      </div>
+    </div>
+    <div class="stat-bar-wrap">
+      <div class="stat-bar-label">MANA DO SABER</div>
+      <div class="stat-bar-track mana-track">
+        <div class="stat-bar-fill mana-fill" id="hud-mana" style="width:0%"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Achievement banner -->
+<div id="achieve-banner">
+  <div class="ach-icon" id="ach-icon">🏆</div>
+  <div>
+    <div class="ach-title">Conquista Desbloqueada!</div>
+    <div class="ach-name" id="ach-name">—</div>
+    <div class="ach-desc" id="ach-desc">—</div>
+  </div>
+</div>
+
+<!-- Loot popup & overlay -->
+<div id="overlay"></div>
+<div id="loot-popup">
+  <div class="loot-title">⚔ MISSÃO CONCLUÍDA ⚔</div>
+  <div class="loot-xp" id="loot-xp">+100 XP</div>
+  <div class="loot-sub">Experiência Ganha</div>
+  <div class="loot-item" id="loot-item">—</div>
+  <button class="btn-wow btn-wow-gold" id="loot-continue">Continuar →</button>
+</div>
+
+<div id="app">
+
+  <!-- XP BAR global -->
+  <div style="width:100%;max-width:800px;padding-top:20px;margin-bottom:6px;">
+    <div class="xp-wrap" style="height:18px;">
+      <div class="xp-fill" id="global-xp-fill" style="width:0%;"></div>
+      <div class="xp-label" id="global-xp-label">0 / 150 XP</div>
+    </div>
+  </div>
+
+  <!-- Phase tracker -->
+  <div style="width:100%;max-width:800px;margin-bottom:20px;">
+    <div class="phase-track" id="phase-track"><!-- filled by JS --></div>
+  </div>
+
+  <!-- ═══ SCREEN: START ═══ -->
+  <div class="screen active" id="s0">
+    <div class="wow-frame" style="text-align:center;">
+      <div class="corner-br"></div><div class="corner-tr"></div>
+      <div class="title-rune">✦ Livro de Missões ✦</div>
+      <div class="title-main">Crônicas da<br>Industrialização</div>
+      <div class="title-sub">⚔ Uma Jornada pelo Brasil Industrial ⚔</div>
+      <div class="divider"><div class="divider-gem"></div></div>
+      <p class="scroll-body" style="text-align:left;margin-bottom:20px;">
+        Nobre aventureiro, o <strong>Conselho dos Sábios de Brasília</strong> convoca-te para uma jornada épica através das <em>Terras da Industrialização Brasileira</em>.<br><br>
+        Percorrerás <strong>5 reinos históricos</strong> — de Santos a Volta Redonda, do Sudeste ao Brasil Contemporâneo — respondendo os enigmas dos Guardiões do Conhecimento.<br><br>
+        Cada resposta correta te concede <span class="quality-uncommon"><strong>+10 de Experiência</strong></span>. Acumula <span class="quality-rare"><strong>150 XP</strong></span> para alcançar o título de <span class="quality-epic"><strong>Mestre da Guilda da Indústria</strong></span>.
+      </p>
+      <div class="btn-row">
+        <button class="btn-wow btn-wow-gold" onclick="goTo('s-rules')">📖 Livro de Regras</button>
+        <button class="btn-wow btn-wow-red" onclick="startGame()">⚔ Iniciar Missão</button>
+      </div>
+      <div style="margin-top:10px;">
+        <button class="btn-wow btn-wow-ghost" onclick="goTo('s-scores')">🏆 Painel da Guilda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: RULES ═══ -->
+  <div class="screen" id="s-rules">
+    <div class="wow-frame">
+      <div class="corner-br"></div><div class="corner-tr"></div>
+      <div class="title-rune">📜 Pergaminho das Regras</div>
+      <div class="title-main" style="font-size:1.8rem;">Código da Guilda</div>
+      <div class="divider"><div class="divider-gem"></div></div>
+      <div style="width:100%;">
+        <div class="rule-item"><span class="rule-icon">🗺️</span><span><span class="quality-uncommon">5 Zonas de Missão</span> — cada uma com contexto histórico e 3 enigmas de múltipla escolha para desvendar.</span></div>
+        <div class="rule-item"><span class="rule-icon">⚔</span><span>Resposta correta = <span class="quality-uncommon"><strong>+10 XP</strong></span>. Errou? Tenta de novo — sem penalidade, mas XP só na primeira tentativa.</span></div>
+        <div class="rule-item"><span class="rule-icon">✈️</span><span>Conclua os 3 enigmas para <span class="quality-rare"><strong>invocar o Portal de Viagem</strong></span> para o próximo reino.</span></div>
+        <div class="rule-item"><span class="rule-icon">🏆</span><span>Complete a jornada para receber a <span class="quality-epic"><strong>Armadura do Mestre da Guilda</strong></span> — o título mais nobre das Crônicas.</span></div>
+        <div class="rule-item"><span class="rule-icon">💎</span><span>Acumula <span class="quality-epic"><strong>150 XP</strong></span> para conquistas especiais e entrar no <span class="quality-rare"><strong>Salão dos Heróis</strong></span>.</span></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-wow btn-wow-ghost" onclick="goTo('s0')">← Voltar ao Acampamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCREEN: SCORES ═══ -->
+  <div class="screen" id="s-scores">
+    <div class="wow-frame">
+      <div class="corner-br"></div><div class="corner-tr"></div>
+      <div class="title-rune">🏆 Salão dos Heróis</div>
+      <div class="title-main" style="font-size:1.8rem;">Painel da Guilda</div>
+      <div class="divider"><div class="divider-gem"></div></div>
+      <div style="width:100%;background:rgba(0,0,0,0.35);border:1px solid var(--border-dim);border-radius:3px;margin-bottom:20px;" id="score-list">
+        <div style="padding:16px;text-align:center;color:var(--text-dim);font-style:italic;">Nenhuma missão registrada ainda, herói.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-wow btn-wow-ghost" onclick="goTo('s0')">← Voltar ao Acampamento</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PHASE + QUESTION SCREENS (JS) ═══ -->
+  <div id="phase-container"></div>
+
+  <!-- ═══ SCREEN: FINAL ═══ -->
+  <div class="screen" id="s-final">
+    <div class="cert-outer" style="max-width:800px;width:100%;">
+      <div style="height:22px"></div>
+      <div class="cert-crown">👑</div>
+      <div class="cert-title">Mestre da Guilda<br>da Industrialização</div>
+      <div class="cert-subtitle">Crônicas do Brasil Industrial — Missão Concluída</div>
+      <div class="divider"><div class="divider-gem"></div></div>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:16px;font-style:italic;">
+        "Em nome do Conselho dos Sábios, conferimos ao bravo aventureiro o título supremo das Crônicas da Industrialização."
+      </p>
+      <div class="cert-scroll">
+        <div class="cert-score" id="final-score">0</div>
+        <div style="font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:0.12em;color:var(--text-muted);">XP DE 150 POSSÍVEIS</div>
+      </div>
+      <div class="cert-rank quality-epic" id="final-rank" style="font-family:'Cinzel',serif;font-size:1.1rem;margin-bottom:24px;"></div>
+      <!-- Achievements earned -->
+      <div id="final-achievements" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:24px;"></div>
+      <div class="btn-row">
+        <button class="btn-wow btn-wow-gold" onclick="restartGame()">🔄 Nova Missão</button>
+        <button class="btn-wow btn-wow-ghost" onclick="goTo('s-scores')">🏆 Salão dos Heróis</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════
+//  DATA — 5 FASES
+// ══════════════════════════════════════════════════
+const PHASES = [
+  {
+    id:'santos', city:'Reino de Santos', region:'Costa Paulista', period:'Anos 1920–1930',
+    icon:'⚓', quality:'uncommon', qualityLabel:'Zona Incomum',
+    lootItem:'Sacola de Grãos de Café ✦ Incomum',
+    achievement:{icon:'⚓',name:'Porto do Destino',desc:'Começaste a jornada industrial'},
+    scenario:`Nobre aventureiro, bem-vindos ao <strong>Porto Sagrado de Santos</strong> — maior portal marítimo do Reino do Brasil.<br><br>
+    Por décadas, navios carregados de <em>café, algodão e açúcar</em> partiam deste cais rumo aos reinos do além-mar. O Brasil era um reino <em>agroexportador</em>: vendia matérias-primas e comprava tudo que era manufaturado — tecidos, máquinas, armaduras de ferro.<br><br>
+    Mas em <strong>1929</strong>, uma maldição caiu sobre o mundo: a <em>Grande Crise de Nova Iorque</em> destruiu os mercados. Os navios esvaziaram. O café perdeu seu valor. E o Reino do Brasil percebeu que dependia demais dos outros reinos para sobreviver.<br><br>
+    <em>Era hora de forjar as próprias armas.</em>`,
+    questions:[
+      {
+        text:'Qual foi a grande maldição que abalou a economia do Reino do Brasil, destruiu o preço do café e forçou o início da industrialização?',
+        quality:'uncommon', qualityLabel:'Pergunta Incomum',
+        opts:['O Fim da Grande Guerra do Norte (1ª Guerra)','A Grande Crise de 1929 — Colapso da Bolsa de Nova Iorque','O Fim da Escravidão nas Terras do Brasil','A Fundação do Forte Petrobras'],
+        correct:1,
+        fb_ok:'✅ <strong>Acerto épico!</strong> A Crise de 1929 destruiu o mercado do café e forçou o Brasil a industrializar-se.',
+        fb_fail:'❌ <strong>Não é essa!</strong> Pensa: qual grande crise dos anos 1920/30 afetou as exportações de café?'
+      },
+      {
+        text:'Antes de 1930, o Reino do Brasil era chamado de "agroexportador". Qual característica NÃO pertencia a esse modo de vida?',
+        quality:'uncommon', qualityLabel:'Pergunta Incomum',
+        opts:['Dependência das importações do além-mar','Exportação apenas de matérias-primas e alimentos','Poucos forges (fábricas) no território','Forte produção de aço e máquinas para exportação'],
+        correct:3,
+        fb_ok:'✅ <strong>Brilhante!</strong> No modelo agroexportador, o Brasil não produzia máquinas nem aço — tudo era importado.',
+        fb_fail:'❌ <strong>Hmm, tente novamente!</strong> Lembra: o agroexportador dependia de importações industriais, não as produzia.'
+      },
+      {
+        text:'Por que os lordes (fazendeiros) do café começaram a investir em forges (fábricas) nos anos 1930?',
+        quality:'uncommon', qualityLabel:'Pergunta Incomum',
+        opts:['Por decreto do Rei Vargas','Porque o café ficou mais caro que o ferro','Porque a crise reduziu o ouro do café e precisaram de novos negócios','Porque as terras de cultivo foram destruídas por dragões'],
+        correct:2,
+        fb_ok:'✅ <strong>Correto, herói!</strong> Com a queda do café, os lordes reinvestiram seu ouro na construção de indústrias.',
+        fb_fail:'❌ <strong>Não está certo!</strong> Quando os lucros do café caíram, o que os fazendeiros ricos fizeram com o dinheiro restante?'
+      }
+    ]
+  },
+  {
+    id:'sp', city:'Fortaleza de São Paulo', region:'Coração do Sudeste', period:'Anos 1930–1950',
+    icon:'🏰', quality:'rare', qualityLabel:'Zona Rara',
+    lootItem:'Engrenagem da Substituição ✦✦ Rara',
+    achievement:{icon:'🏭',name:'Senhor das Forges',desc:'Compreendeste a industrialização'},
+    scenario:`Bem-vindo à <strong>Grande Fortaleza de São Paulo</strong> — capital industrial do Reino do Brasil e coração pulsante da nova era.<br><br>
+    A partir de 1930, o poderoso <em>Rei Getúlio Vargas</em> lançou o grande feitiço da <strong>Política de Substituição de Importações</strong>: "Se não podemos comprar nos reinos do além-mar, forjaremos tudo aqui dentro!"<br><br>
+    São Paulo possuía todos os ingredientes mágicos: <em>estradas de ferro</em> ligando ao Porto de Santos, <em>energia elétrica</em> abundante, <em>trabalhadores</em> que chegavam em massa do campo, e o <em>ouro acumulado</em> pelos lordes do café.<br><br>
+    Aqui nasceram os primeiros grandes fortes industriais: a <strong>CSN</strong> (forja de aço), a <strong>FNM</strong> (forja de carruagens) e o <strong>Forte Petrobras</strong>. A cidade cresceu tanto que se tornou a maior metrópole da América do Sul.`,
+    questions:[
+      {
+        text:'Qual Território do Brasil concentrou a maior parte das forges (indústrias) nos primeiros anos da Era Industrial (1930–1960)?',
+        quality:'rare', qualityLabel:'Pergunta Rara',
+        opts:['As Terras do Sul','O Nordeste Árido','O Sudeste Poderoso','As Florestas do Norte'],
+        correct:2,
+        fb_ok:'✅ <strong>Resposta épica!</strong> O Sudeste concentrou as indústrias graças à sua infraestrutura, capital e mercado consumidor.',
+        fb_fail:'❌ <strong>Não foi essa!</strong> Onde estavam as estradas de ferro, a energia elétrica e o ouro acumulado do café?'
+      },
+      {
+        text:'O que significa o feitiço da "Substituição de Importações" lançado pelo Rei Vargas?',
+        quality:'rare', qualityLabel:'Pergunta Rara',
+        opts:['Exportar todos os produtos para os reinos estrangeiros','Destruir todas as forges existentes no reino','Forjar no Brasil tudo o que antes comprávamos de outros reinos','Importar apenas materiais brutos, não produtos prontos'],
+        correct:2,
+        fb_ok:'✅ <strong>Correto, nobre!</strong> Substituir importações = produzir aqui o que antes vinha de fora. Simples, poderoso!',
+        fb_fail:'❌ <strong>Errado!</strong> O nome já diz: "substituir" o que se importa. O que isso significa na prática do reino?'
+      },
+      {
+        text:'Qual é a ligação correta entre a forja de indústrias e o crescimento das cidades no período?',
+        quality:'rare', qualityLabel:'Pergunta Rara',
+        opts:['As indústrias fizeram as cidades minguarem','Industrialização e urbanização são forças opostas, sem relação','As forges criaram empregos, atraíram servos do campo e fizeram as cidades crescer','As cidades cresceram apenas pela construção de estradas'],
+        correct:2,
+        fb_ok:'✅ <strong>Brilhante!</strong> Forges = empregos = migração do campo = cidades maiores. São forças que se alimentam!',
+        fb_fail:'❌ <strong>Não está certo!</strong> Por que os camponeses abandonaram os campos para viver em São Paulo?'
+      }
+    ]
+  },
+  {
+    id:'vr', city:'Forja de Volta Redonda', region:'Terras do Rio', period:'Anos 1940–1950',
+    icon:'⚙️', quality:'rare', qualityLabel:'Zona Rara',
+    lootItem:'Lingote de Aço Nacional ✦✦ Rara',
+    achievement:{icon:'⚙️',name:'Mestre Ferreiro',desc:'Aprendeste os segredos do aço'},
+    scenario:`Adentrais a <strong>Grande Forja de Volta Redonda</strong> — coração pulsante da <em>Indústria de Base</em> brasileira, onde o aço é fundido em chamas eternas.<br><br>
+    Diferente das forges de tecido ou alimentos, aqui se produz o <strong>aço sagrado</strong> — o metal fundamental que permite forjar todos os outros objetos do reino: espadas, navios, carruagens, pontes, fortalezas.<br><br>
+    A <strong>CSN — Companhia Siderúrgica Nacional</strong> foi criada em 1941 pelo Rei Vargas. Foi a primeira grande Forja de Aço de toda a América do Sul. Antes disso, cada lingote usado no Brasil vinha de reinos estrangeiros.<br><br>
+    <em>"Um reino só é verdadeiramente livre quando pode forjar o seu próprio aço."</em><br><br>
+    Aqui aprendemos a <strong>Ordem Sagrada da Produção</strong>: primeiro a Indústria de Base, depois os Bens de Capital, e por fim os Bens de Consumo.`,
+    questions:[
+      {
+        text:'O que caracteriza a Indústria de Base, como a Grande Forja da CSN em Volta Redonda?',
+        quality:'rare', qualityLabel:'Pergunta Rara',
+        opts:['Produz itens mágicos prontos para uso direto dos cidadãos','Produz matérias-primas e insumos essenciais para todas as outras forges funcionarem','É uma forge pequena que usa pouca energia das cristais-mana','Não precisa de estradas nem de transporte para funcionar'],
+        correct:1,
+        fb_ok:'✅ <strong>Excelente!</strong> A Indústria de Base produz os insumos que sustentam toda a cadeia produtiva — como a forja que faz as espadas!',
+        fb_fail:'❌ <strong>Tente de novo!</strong> A "base" sustenta tudo acima. O que ela produz para as outras forges?'
+      },
+      {
+        text:'Qual é a Ordem Sagrada dos tipos de indústria na cadeia produtiva do reino?',
+        quality:'rare', qualityLabel:'Pergunta Rara',
+        opts:['Bens de Consumo → Bens de Capital → Indústria de Base','Indústria de Base → Bens de Capital → Bens de Consumo','Bens de Capital → Indústria de Base → Bens de Consumo','Todos ao mesmo tempo, sem hierarquia'],
+        correct:1,
+        fb_ok:'✅ <strong>A Ordem Sagrada revelada!</strong> Base (matéria-prima) → Capital (máquinas) → Consumo (produtos finais). Esta é a pirâmide!',
+        fb_fail:'❌ <strong>Não é essa!</strong> Precisas do aço antes de forjar uma espada, e da espada antes de equipar o guerreiro!'
+      },
+      {
+        text:'Por que a criação da CSN foi considerada uma vitória épica para o Reino do Brasil?',
+        quality:'rare', qualityLabel:'Pergunta Rara',
+        opts:['Porque foi a primeira forge de carruagens do reino','Porque gerou muito ouro apenas para os lordes proprietários','Porque tornou o reino independente na produção de aço, essencial para tudo que se constrói','Porque empregou apenas servos da região de Volta Redonda'],
+        correct:2,
+        fb_ok:'✅ <strong>Vitória épica!</strong> Sem aço próprio, o Brasil dependia dos reinos estrangeiros para construir qualquer coisa.',
+        fb_fail:'❌ <strong>Não está certo!</strong> Pensa no que o aço representa para construções, navios, máquinas, carruagens...'
+      }
+    ]
+  },
+  {
+    id:'rio', city:'Castelo do Rio de Janeiro', region:'Baía de Guanabara', period:'Anos 1970 — Milagre Épico',
+    icon:'🌉', quality:'epic', qualityLabel:'Zona Épica',
+    lootItem:'Amuleto do Milagre Econômico ✦✦✦ Épico',
+    achievement:{icon:'🌉',name:'Construtor de Pontes',desc:'Atravessaste o Milagre Econômico'},
+    scenario:`Adentrais o <strong>Castelo do Rio de Janeiro</strong>, símbolo da grandeza e das contradições do reino na Era do <em>Milagre Econômico</em>.<br><br>
+    Nos anos 1970, o Brasil cresceu como um dragão feroz — até <strong>14% ao ano!</strong> O governo ergueu obras colossais: estradas, hidrelétricas, portos, aeroportos e a lendária <strong>Ponte Sobre a Baía</strong> ligando Rio e Niterói.<br><br>
+    As forges já produziam carruagens, eletrodomésticos e produtos alquímicos. Lordes estrangeiros chegavam ao reino atraídos pelo mercado consumidor.<br><br>
+    Mas uma verdade sombria ficou clara: <em>todo o poder estava concentrado no Sudeste</em>. Essa região detinha 80% de todas as forges, energia, estradas e riqueza. Enquanto isso, Norte, Nordeste e Centro-Oeste viviam em trevas industriais.<br><br>
+    <em>A Ponte ligava duas cidades, mas não ligava o Brasil todo.</em>`,
+    questions:[
+      {
+        text:'O que foi o "Milagre Econômico" — o grande feitiço de crescimento que assombrou o Brasil?',
+        quality:'epic', qualityLabel:'Pergunta Épica',
+        opts:['Era de crise e fechamento das grandes forges do reino','Era de crescimento explosivo, grandes obras e investimentos estatais nos anos 1970','Fundação da primeira Forja de Aço do continente','Colapso da produção industrial e urbana do reino'],
+        correct:1,
+        fb_ok:'✅ <strong>Conhecimento épico!</strong> O "Milagre" foi o crescimento acelerado dos anos 70, com grandes obras e industrialização intensa.',
+        fb_fail:'❌ <strong>Não!</strong> O nome "milagre" sugere algo extraordinariamente positivo. O que aconteceu na economia?'
+      },
+      {
+        text:'Por que as forges se concentraram quase que completamente no Sudeste até os anos 1980?',
+        quality:'epic', qualityLabel:'Pergunta Épica',
+        opts:['Por causa do clima mais favorável e da paisagem bela','Infraestrutura superior, maior mercado consumidor, energia e transporte disponíveis','Apenas por decreto dos Conselheiros do Rei','Porque só havia minério e recursos naturais nessa região'],
+        correct:1,
+        fb_ok:'✅ <strong>Sábio herói!</strong> Infraestrutura, mercado consumidor e capital acumulado — esses são os três pilares que atraem indústrias.',
+        fb_fail:'❌ <strong>Tente novamente!</strong> O que atrai forges para uma região? Energia, transporte, trabalhadores e consumidores!'
+      },
+      {
+        text:'Como estava a distribuição das forges no Brasil fora do Sudeste durante o Milagre?',
+        quality:'epic', qualityLabel:'Pergunta Épica',
+        opts:['Todos os territórios possuíam a mesma quantidade de forges','Nenhum outro território tinha qualquer atividade industrial','Sul e Nordeste tinham pequenos polos; Norte e Centro-Oeste quase nenhuma forge','O Norte já era o maior polo industrial do reino'],
+        correct:2,
+        fb_ok:'✅ <strong>Análise épica!</strong> Sul e Nordeste tinham polos regionais; Norte e Centro-Oeste eram os territórios mais esquecidos industrialmente.',
+        fb_fail:'❌ <strong>Não está certo!</strong> Havia desigualdade, mas não ausência total fora do Sudeste. Onde existiam pequenos polos?'
+      }
+    ]
+  },
+  {
+    id:'brasil', city:'Brasil dos Tempos Modernos', region:'Todo o Território', period:'Anos 1990 — Era Atual',
+    icon:'🇧🇷', quality:'legendary', qualityLabel:'Zona Lendária',
+    lootItem:'Coroa da Independência Industrial ✦✦✦✦ Lendária',
+    achievement:{icon:'👑',name:'Mestre Supremo',desc:'Completaste as Crônicas da Industrialização!'},
+    scenario:`Bem-vindos ao <strong>Brasil dos Tempos Modernos</strong> — o reino na sua forma mais complexa e poderosa. Após décadas concentrada no Sudeste, a indústria começou a se <em>desconcentrar</em> como magma de um vulcão esfriando.<br><br>
+    Incentivos fiscais atraíram forges para o <em>Nordeste</em>. O agronegócio mecanizado transformou o <em>Centro-Oeste</em> em celeiro do mundo. A <em>Zona Franca de Manaus</em> criou um polo tecnológico nas Florestas do Norte.<br><br>
+    Hoje o Brasil produz <strong>aviões (Embraer)</strong>, ônibus, calçados, alimentos e petróleo offshore. É o maior produtor de soja do mundo.<br><br>
+    Mas o reino enfrenta um novo desafio: a <em>desindustrialização</em> — a participação da indústria na riqueza total do reino vem caindo desde os anos 1980. O Brasil precisa equilibrar suas <strong>commodities</strong> com <strong>inovação e tecnologia</strong> para avançar no tabuleiro mundial.`,
+    questions:[
+      {
+        text:'O que significa o feitiço da "Desconcentração Industrial" que se espalhou pelo Brasil nos anos 1990?',
+        quality:'legendary', qualityLabel:'Pergunta Lendária',
+        opts:['Fechamento de todas as forges do reino','Migração de forges do Sudeste para outros territórios, atraídas por incentivos','Aumento da concentração de forges apenas em São Paulo','Fim total da atividade industrial no reino'],
+        correct:1,
+        fb_ok:'✅ <strong>Conhecimento lendário!</strong> Incentivos fiscais, mão de obra e recursos naturais em outras regiões atraíram novas forges para fora do Sudeste.',
+        fb_fail:'❌ <strong>Não é essa!</strong> Des-concentrar significa espalhar, não fechar. Para onde as forges migraram?'
+      },
+      {
+        text:'Qual é o exemplo de indústria de alta alquimia (alta tecnologia) que o Brasil exporta para reinos de todo o mundo?',
+        quality:'legendary', qualityLabel:'Pergunta Lendária',
+        opts:['Produção de pergaminhos de café solúvel','Fabricação de naves aéreas comerciais (Embraer)','Montagem de sandálias e calçados simples','Apenas exportação de minério bruto não processado'],
+        correct:1,
+        fb_ok:'✅ <strong>Resposta lendária!</strong> A Embraer é a 3ª maior fabricante de aviões comerciais do mundo — orgulho das Crônicas Brasileiras!',
+        fb_fail:'❌ <strong>Não está certa!</strong> Qual forge brasileira fabrica e vende naves aéreas para reinos do mundo inteiro?'
+      },
+      {
+        text:'O que é o fenômeno sombrio da "Desindustrialização" que assombra o reino brasileiro?',
+        quality:'legendary', qualityLabel:'Pergunta Lendária',
+        opts:['Crescimento acelerado da produção em todas as forges','Queda da participação da indústria na riqueza (PIB) total do reino ao longo do tempo','Construção massiva de novas forges em todo o território','Modernização das forges com novos autômatos (robôs)'],
+        correct:1,
+        fb_ok:'✅ <strong>Mestre supremo!</strong> Desindustrialização = a indústria perde peso relativo no PIB, enquanto serviços e commodities crescem.',
+        fb_fail:'❌ <strong>Tente novamente, herói!</strong> O prefixo "des" indica redução. O que diminuiu no poder industrial do reino?'
+      }
+    ]
+  }
+];
+
+// Achievements list
+const ALL_ACHIEVEMENTS = [
+  {id:'first_blood', icon:'⚔', name:'Primeiro Sangue', desc:'Respondeu a primeira pergunta'},
+  {id:'no_miss_phase', icon:'🎯', name:'Atirador Preciso', desc:'Fase completa sem erros'},
+  {id:'halfway', icon:'🌟', name:'Meio Caminho', desc:'Completou 3 fases'},
+  {id:'all_correct', icon:'💎', name:'Lâmina Perfeita', desc:'150 XP — pontuação máxima!'},
+];
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let score = 0;
+let currentPhase = 0;
+let earnedAchievements = new Set();
+let phaseFirstTry = [true,true,true]; // per question in current phase
+let currentPhaseMissed = false;
+let highScores = JSON.parse(localStorage.getItem('wow_scores') || '[]');
+
+// ══════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ══════════════════════════════════════════════════
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);
+  if(el){el.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+}
+
+// ══════════════════════════════════════════════════
+//  XP & HUD
+// ══════════════════════════════════════════════════
+function updateXP(){
+  const pct=Math.min((score/150)*100,100);
+  document.getElementById('global-xp-fill').style.width=pct+'%';
+  document.getElementById('global-xp-label').textContent=score+' / 150 XP';
+  // mana bar = same as XP
+  document.getElementById('hud-mana').style.width=pct+'%';
+}
+
+function updatePhaseTracker(){
+  const track=document.getElementById('phase-track');
+  track.innerHTML='';
+  PHASES.forEach((p,i)=>{
+    const node=document.createElement('div');
+    node.className='phase-node'+(i<currentPhase?' done':i===currentPhase?' current':'');
+    node.textContent=p.icon;
+    node.title=p.city;
+    track.appendChild(node);
+    if(i<PHASES.length-1){
+      const conn=document.createElement('div');
+      conn.className='phase-connector'+(i<currentPhase?' done':'');
+      track.appendChild(conn);
+    }
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  ACHIEVEMENT
+// ══════════════════════════════════════════════════
+function showAchievement(ach){
+  if(earnedAchievements.has(ach.id)) return;
+  earnedAchievements.add(ach.id);
+  const banner=document.getElementById('achieve-banner');
+  document.getElementById('ach-icon').textContent=ach.icon;
+  document.getElementById('ach-name').textContent=ach.name;
+  document.getElementById('ach-desc').textContent=ach.desc;
+  banner.classList.add('show');
+  setTimeout(()=>banner.classList.remove('show'),3500);
+}
+
+// ══════════════════════════════════════════════════
+//  LOOT POPUP
+// ══════════════════════════════════════════════════
+function showLoot(phaseIdx, onContinue){
+  const ph=PHASES[phaseIdx];
+  document.getElementById('loot-xp').textContent='+'+(ph.questions.length*10)+' XP';
+  document.getElementById('loot-item').className='loot-item quality-'+ph.quality;
+  document.getElementById('loot-item').textContent=ph.lootItem;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('loot-popup').classList.add('show');
+  document.getElementById('loot-continue').onclick=()=>{
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('loot-popup').classList.remove('show');
+    onContinue();
+  };
+}
+
+// ══════════════════════════════════════════════════
+//  BUILD PHASES
+// ══════════════════════════════════════════════════
+function buildPhases(){
+  const container=document.getElementById('phase-container');
+  PHASES.forEach((phase,pi)=>{
+    // Intro screen
+    const introId=`pi-${pi}`;
+    const d=document.createElement('div');
+    d.className='screen'; d.id=introId;
+    const qColor={uncommon:'quality-uncommon',rare:'quality-rare',epic:'quality-epic',legendary:'quality-epic'}[phase.quality];
+    d.innerHTML=`
+      <div class="wow-frame" style="width:100%;max-width:800px;">
+        <div class="corner-br"></div><div class="corner-tr"></div>
+        <div class="quest-header">
+          <div class="quest-icon">${phase.icon}</div>
+          <div>
+            <div class="quest-name ${qColor}">${phase.city}</div>
+            <div class="quest-loc">📍 ${phase.region} · ${phase.period}</div>
+          </div>
+          <div style="margin-left:auto;text-align:right;">
+            <div class="q-badge ${phase.quality}" style="display:inline-block;">${phase.qualityLabel}</div>
+            <div style="font-family:'Cinzel',serif;font-size:0.7rem;color:var(--text-dim);margin-top:4px;">Fase ${pi+1} / ${PHASES.length}</div>
+          </div>
+        </div>
+        <div class="divider"><div class="divider-gem"></div></div>
+        <div class="scroll-body" style="margin-bottom:18px;">${phase.scenario}</div>
+        <div class="btn-row">
+          <button class="btn-wow btn-wow-gold" onclick="startPhaseQ(${pi})">⚔ Enfrentar os Enigmas</button>
+        </div>
+      </div>`;
+    container.appendChild(d);
+
+    // Question screens
+    phase.questions.forEach((q,qi)=>{
+      const qId=`pq-${pi}-${qi}`;
+      const qd=document.createElement('div');
+      qd.className='screen'; qd.id=qId;
+      const letters=['A','B','C','D'];
+      const qBadgeCls=q.quality;
+      qd.innerHTML=`
+        <div class="wow-frame" style="width:100%;max-width:800px;">
+          <div class="corner-br"></div><div class="corner-tr"></div>
+          <div class="quest-header">
+            <div class="quest-icon">${phase.icon}</div>
+            <div>
+              <div class="quest-name">${phase.city}</div>
+              <div class="quest-loc">Enigma ${qi+1} de ${phase.questions.length}</div>
+            </div>
+            <div style="margin-left:auto;">
+              <div class="q-badge ${qBadgeCls}">${q.qualityLabel}</div>
+            </div>
+          </div>
+          <div class="divider"><div class="divider-gem"></div></div>
+          <p class="q-text">${q.text}</p>
+          <div class="answer-grid" id="ag-${pi}-${qi}">
+            ${q.opts.map((opt,oi)=>`
+              <button class="ans-btn" id="ab-${pi}-${qi}-${oi}" onclick="answer(${pi},${qi},${oi})">
+                <span class="ans-letter">${letters[oi]}</span>
+                <span>${opt}</span>
+              </button>`).join('')}
+          </div>
+          <div class="feedback-box" id="fb-${pi}-${qi}"></div>
+          <div id="next-${pi}-${qi}"></div>
+        </div>`;
+      container.appendChild(qd);
+    });
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  GAME FLOW
+// ══════════════════════════════════════════════════
+function startGame(){
+  score=0; currentPhase=0;
+  earnedAchievements.clear();
+  phaseFirstTry=[true,true,true];
+  currentPhaseMissed=false;
+  updateXP(); updatePhaseTracker();
+  goTo('pi-0');
+}
+
+function startPhaseQ(pi){
+  currentPhaseMissed=false;
+  phaseFirstTry=[true,true,true];
+  goTo(`pq-${pi}-0`);
+}
+
+function answer(pi,qi,chosen){
+  const phase=PHASES[pi];
+  const q=phase.questions[qi];
+  const correct=chosen===q.correct;
+  const grid=document.getElementById(`ag-${pi}-${qi}`);
+  const fb=document.getElementById(`fb-${pi}-${qi}`);
+  const nextC=document.getElementById(`next-${pi}-${qi}`);
+  const btns=grid.querySelectorAll('.ans-btn');
+
+  btns.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.correct) b.classList.add('correct');
+    else if(i===chosen&&!correct) b.classList.add('wrong');
+  });
+
+  fb.className=`feedback-box show ${correct?'ok':'fail'}`;
+  fb.innerHTML=correct?q.fb_ok:q.fb_fail;
+
+  if(correct){
+    // XP only on first try
+    if(phaseFirstTry[qi]){
+      score+=10;
+      updateXP();
+      // First answer ever
+      if(score===10) showAchievement(ALL_ACHIEVEMENTS[0]);
+    }
+
+    const isLast=qi===phase.questions.length-1;
+
+    if(isLast){
+      // Phase done
+      const phaseDone=pi;
+      // Check no-miss achievement
+      if(!currentPhaseMissed){
+        showAchievement({id:`nomiss_${pi}`,icon:'🎯',name:'Atirador Preciso',desc:`Fase ${pi+1} sem erros!`});
+      }
+      // Halfway
+      if(pi===2){
+        showAchievement({id:'halfway',icon:'🌟',name:'Meio Caminho',desc:'Completaste 3 fases da jornada!'});
+      }
+      if(pi===PHASES.length-1){
+        // Final
+        nextC.innerHTML=`<div class="btn-row"><button class="btn-wow btn-wow-gold" onclick="completeMission()">🏆 Completar Missão</button></div>`;
+      } else {
+        nextC.innerHTML=`<div class="btn-row"><button class="btn-wow btn-wow-gold" onclick="collectLoot(${pi})">💎 Recolher Saque</button></div>`;
+      }
+    } else {
+      nextC.innerHTML=`<div class="btn-row"><button class="btn-wow btn-wow-gold" onclick="goTo('pq-${pi}-${qi+1}')">→ Próximo Enigma</button></div>`;
+    }
+  } else {
+    // Mark missed
+    phaseFirstTry[qi]=false;
+    currentPhaseMissed=true;
+    // Re-enable after delay
+    setTimeout(()=>{
+      btns.forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong');});
+      fb.className='feedback-box';
+    },1600);
+  }
+}
+
+function collectLoot(pi){
+  showLoot(pi,()=>{
+    currentPhase=pi+1;
+    updatePhaseTracker();
+    showAchievement(PHASES[pi+1]?{...PHASES[pi].achievement}:{id:'all',icon:'👑',name:'Lendário',desc:'Completou tudo!'});
+    goTo(`pi-${pi+1}`);
+  });
+}
+
+function completeMission(){
+  // Perfect score achievement
+  if(score===150){
+    showAchievement({id:'perfect',icon:'💎',name:'Lâmina Perfeita',desc:'150 XP — pontuação máxima!'});
+  }
+  // Save score
+  const entry={score, date:new Date().toLocaleDateString('pt-BR')};
+  highScores.push(entry);
+  highScores.sort((a,b)=>b.score-a.score);
+  highScores=highScores.slice(0,10);
+  localStorage.setItem('wow_scores',JSON.stringify(highScores));
+
+  // Render scores
+  renderScores();
+
+  // Grade
+  const pct=(score/150)*100;
+  let rank='', rankCls='';
+  if(pct===100){rank='👑 Lendário — Pontuação Máxima!';rankCls='quality-epic';}
+  else if(pct>=80){rank='⚔ Épico — Grande Herói!';rankCls='quality-epic';}
+  else if(pct>=60){rank='💙 Raro — Aventureiro Experiente';rankCls='quality-rare';}
+  else{rank='🟢 Incomum — Continue sua Jornada';rankCls='quality-uncommon';}
+
+  document.getElementById('final-score').textContent=score;
+  document.getElementById('final-rank').className=`cert-rank ${rankCls}`;
+  document.getElementById('final-rank').textContent=rank;
+
+  // Achievements display
+  const achDiv=document.getElementById('final-achievements');
+  achDiv.innerHTML='';
+  earnedAchievements.forEach(id=>{
+    const a=[...ALL_ACHIEVEMENTS,
+      {id:'nomiss_0',icon:'🎯',name:'Fase 1 Perfeita',desc:''},
+      {id:'nomiss_1',icon:'🎯',name:'Fase 2 Perfeita',desc:''},
+      {id:'nomiss_2',icon:'🎯',name:'Fase 3 Perfeita',desc:''},
+      {id:'nomiss_3',icon:'🎯',name:'Fase 4 Perfeita',desc:''},
+      {id:'nomiss_4',icon:'🎯',name:'Fase 5 Perfeita',desc:''},
+      {id:'halfway',icon:'🌟',name:'Meio Caminho',desc:''},
+      {id:'perfect',icon:'💎',name:'Lâmina Perfeita',desc:''},
+    ].find(x=>x.id===id);
+    if(a){
+      achDiv.innerHTML+=`<div style="background:rgba(0,0,0,0.4);border:1px solid var(--border-dim);border-radius:3px;padding:6px 12px;font-family:'Cinzel',serif;font-size:0.75rem;color:var(--gold-main);">${a.icon} ${a.name}</div>`;
+    }
+  });
+
+  currentPhase=PHASES.length;
+  updatePhaseTracker();
+  goTo('s-final');
+}
+
+function restartGame(){
+  goTo('s0');
+}
+
+function renderScores(){
+  const el=document.getElementById('score-list');
+  if(!highScores.length){
+    el.innerHTML='<div style="padding:16px;text-align:center;color:var(--text-dim);font-style:italic;">Nenhuma missão registrada ainda, herói.</div>';
+    return;
+  }
+  el.innerHTML=highScores.map((h,i)=>`
+    <div class="score-row">
+      <div class="score-rank">${i===0?'👑':i===1?'⚔':i===2?'🛡':i+1}</div>
+      <div class="score-name">Aventureiro ${i===0?'<span class="quality-epic">Lendário</span>':i<3?'<span class="quality-rare">Épico</span>':''}</div>
+      <div class="score-pts">${h.score} XP</div>
+      <div class="score-date">${h.date}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  RUNE PARTICLES (canvas)
+// ══════════════════════════════════════════════════
+// Simple floating gold particles in BG
+(function(){
+  const RUNES='ᚠᚢᚦᚨᚱᚲᚷᚹᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ';
+  const floaters=[];
+  function init(){
+    for(let i=0;i<18;i++){
+      floaters.push({
+        x:Math.random(),y:Math.random()*2,
+        speed:0.00012+Math.random()*0.00018,
+        r:RUNES[Math.floor(Math.random()*RUNES.length)],
+        a:Math.random()*0.18+0.06,
+        rot:Math.random()*Math.PI*2,
+        rotSpeed:(Math.random()-0.5)*0.01,
+        size:10+Math.random()*14
+      });
+    }
+  }
+  function tick(){
+    floaters.forEach(f=>{
+      f.y-=f.speed;
+      f.rot+=f.rotSpeed;
+      if(f.y<-0.1){f.y=1.1;f.x=Math.random();}
+    });
+    requestAnimationFrame(tick);
+  }
+  init();tick();
+})();
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+buildPhases();
+renderScores();
+updateXP();
+updatePhaseTracker();
+</script>
+</body>
+</html>
